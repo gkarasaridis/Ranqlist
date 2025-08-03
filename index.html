@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RanQlist</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #550c55;
+            --secondary-color: #34a853;
+            --accent-color: #ea4335;
+            --light-color: #f8f9fa;
+            --dark-color: #202124;
+            --gray-color: #5f6368;
+            --header-color: #ff6909;
+            --action-btn-color: #f1f3f4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background-color: var(--header-color);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .header-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 0;
+        }
+
+        .tagline {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .search-box {
+            width: 100%;
+            max-width: 500px;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .app-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .select-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-weight: 600;
+            color: var(--gray-color);
+            font-size: 0.9rem;
+        }
+
+        select, button, input {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            background-color: white;
+        }
+
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 1em;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .results {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .results h2 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .top-ten-list {
+            width: 100%;
+        }
+
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .list-item:first-child {
+            font-weight: bold;
+            background-color: rgba(85, 12, 85, 0.1);
+            border-radius: 6px 6px 0 0;
+        }
+
+        .list-item:nth-child(2) {
+            background-color: rgba(85, 12, 85, 0.05);
+        }
+
+        .list-item:nth-child(3) {
+            background-color: rgba(85, 12, 85, 0.03);
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .rank {
+            font-weight: 600;
+            color: var(--gray-color);
+            min-width: 30px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s ease;
+            background-color: var(--action-btn-color);
+            color: var(--dark-color);
+            border: 1px solid #dadce0;
+        }
+
+        .action-btn:hover {
+            background-color: #e8eaed;
+        }
+
+        .disclaimer {
+            font-size: 0.8rem;
+            color: var(--gray-color);
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--gray-color);
+            font-size: 0.9rem;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--dark-color);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 4px;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        @media (min-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .tagline {
+                font-size: 1.1rem;
+            }
+
+            .header-content {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                padding: 0 20px;
+            }
+
+            .search-box {
+                width: 300px;
+            }
+
+            .app-controls {
+                flex-direction: row;
+                align-items: flex-end;
+            }
+
+            .select-group {
+                flex: 1;
+            }
+
+            button {
+                flex: 0 0 auto;
+                padding: 12px 25px;
+            }
+
+            .list-container {
+                flex-direction: row;
+            }
+
+            .top-ten-list {
+                width: 45%;
+            }
+
+            .chart-container {
+                height: 400px;
+            }
+        }
+
+        @media (min-width: 992px) {
+            .top-ten-list {
+                width: 30%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content container">
+            <div>
+                <h1>RanQlist</h1>
+                <p class="tagline">Explore Fascinating Lists Across Various Categories</p>
+            </div>
+            <input type="text" class="search-box" placeholder="Search lists...">
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="app-controls">
+            <div class="select-group">
+                <label for="category">Category</label>
+                <select id="category">
+                    <option value="">Select a category</option>
+                    <option value="entertainment">Entertainment & Pop Culture</option>
+                    <option value="health">Health & Fitness</option>
+                    <option value="technology">Technology & Gadgets</option>
+                    <option value="finance">Personal Finance & Business</option>
+                    <option value="travel">Travel & Lifestyle</option>
+                    <option value="food">Food & Cooking</option>
+                    <option value="self-improvement">Self-Improvement & Productivity</option>
+                    <option value="sports">Sports & Gaming</option>
+                    <option value="home">Home & DIY</option>
+                    <option value="news">News & Current Events</option>
+                    <option value="history">History</option>
+                    <option value="geography">Geography & Maps</option>
+                    <option value="sustainability">Sustainability</option>
+                    <option value="education">Education</option>
+                </select>
+            </div>
+
+            <div class="select-group">
+                <label for="topic">Topic</label>
+                <select id="topic" disabled>
+                    <option value="">Select a topic</option>
+                </select>
+            </div>
+
+            <button id="generate-btn">Generate List</button>
+        </div>
+
+        <div class="results" id="results">
+            <h2 id="results-title">Top Ten List</h2>
+            
+            <div class="list-container">
+                <div class="top-ten-list" id="top-ten-list"></div>
+                <div class="chart-container">
+                    <canvas id="trend-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="action-btn copy-btn" id="copy-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    Copy List
+                </button>
+                <button class="action-btn download-btn" id="download-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Download
+                </button>
+                <button class="action-btn share-btn" id="share-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="18" cy="5" r="3"></circle>
+                        <circle cx="6" cy="12" r="3"></circle>
+                        <circle cx="18" cy="19" r="3"></circle>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                    </svg>
+                    Share
+                </button>
+            </div>
+
+            <p class="disclaimer">Data is for informational purposes only. Accuracy is not guaranteed.</p>
+        </div>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <footer>
+        <div class="container">
+            <p>© 2025 RanQlist Pty Ltd | Thought Stimulation | All Rights Reserved</p>
+        </div>
+    </footer>
+
+    <script>
+        // Data for different categories and topics
+        const appData = {
+            entertainment: {
+                name: "Entertainment & Pop Culture",
+                topics: {
+                    "climate-movies": {
+                        name: "Movies That Address Climate Change",
+                        description: "Top 10 Movies That Address Climate Change",
+                        data: [
+                            { name: "An Inconvenient Truth", year: "2006", note: "Al Gore's documentary on climate change" },
+                            { name: "Before the Flood", year: "2016", note: "Leonardo DiCaprio's climate documentary" },
+                            { name: "The Day After Tomorrow", year: "2004", note: "Dramatization of climate disasters" },
+                            { name: "Chasing Ice", year: "2012", note: "Documentary on melting glaciers" },
+                            { name: "2040", year: "2019", note: "Hopeful look at climate solutions" },
+                            { name: "Wall-E", year: "2008", note: "Animated film about environmental neglect" },
+                            { name: "The 11th Hour", year: "2007", note: "Narrated by Leonardo DiCaprio" },
+                            { name: "This Changes Everything", year: "2015", note: "Based on Naomi Klein's book" },
+                            { name: "The Age of Stupid", year: "2009", note: "Climate change drama-documentary" },
+                            { name: "Ice on Fire", year: "2019", note: "Solutions-focused climate film" }
+                        ]
+                    },
+                    "mental-health-tv": {
+                        name: "TV Shows Promoting Mental Health Awareness",
+                        description: "Top 10 TV Shows Promoting Mental Health Awareness",
+                        data: [
+                            { name: "BoJack Horseman", note: "Addresses depression and addiction" },
+                            { name: "This Is Us", note: "Explores grief and family trauma" },
+                            { name: "Crazy Ex-Girlfriend", note: "Musical comedy about mental health" },
+                            { name: "The Good Doctor", note: "Features a surgeon with autism" },
+                            { name: "Atypical", note: "Coming-of-age story about autism" },
+                            { name: "Euphoria", note: "Raw look at teen mental health" },
+                            { name: "13 Reasons Why", note: "Controversial but sparked conversations" },
+                            { name: "Mr. Robot", note: "Portrays social anxiety and dissociative identity disorder" },
+                            { name: "Please Like Me", note: "Australian show about mental health" },
+                            { name: "Unbreakable Kimmy Schmidt", note: "Comedy about trauma resilience" }
+                        ]
+                    },
+                    "social-justice-podcasts": {
+                        name: "Podcasts on Social Justice Movements",
+                        description: "Top 10 Podcasts on Social Justice Movements",
+                        data: [
+                            { name: "Code Switch", note: "NPR's race and identity podcast" },
+                            { name: "1619", note: "New York Times on slavery's legacy" },
+                            { name: "Seeing White", note: "Explores whiteness and racism" },
+                            { name: "Intersectionality Matters!", note: "Kimberlé Crenshaw's podcast" },
+                            { name: "Pod Save the People", note: "Activism and social justice" },
+                            { name: "The Diversity Gap", note: "Workplace diversity discussions" },
+                            { name: "Momentum: A Race Forward Podcast", note: "Movement building strategies" },
+                            { name: "The United States of Anxiety", note: "Race and democracy in America" },
+                            { name: "The Stoop", note: "Black stories not in the news" },
+                            { name: "Identity Politics", note: "Muslim women discussing identity" }
+                        ]
+                    }
+                }
+            },
+            health: {
+                name: "Health & Fitness",
+                topics: {
+                    "diabetes-foods": {
+                        name: "Science-Backed Foods for Diabetes Prevention",
+                        description: "Top 10 Science-Backed Foods for Diabetes Prevention",
+                        data: [
+                            { name: "Leafy green vegetables", note: "High in fiber and antioxidants" },
+                            { name: "Whole grains", note: "Slow-release carbohydrates" },
+                            { name: "Fatty fish", note: "Rich in omega-3 fatty acids" },
+                            { name: "Nuts and seeds", note: "Healthy fats and magnesium" },
+                            { name: "Legumes", note: "Excellent plant-based protein" },
+                            { name: "Berries", note: "Low glycemic index fruits" },
+                            { name: "Greek yogurt", note: "Probiotics and protein" },
+                            { name: "Turmeric", note: "Anti-inflammatory properties" },
+                            { name: "Chia seeds", note: "High in fiber and omega-3s" },
+                            { name: "Cinnamon", note: "May improve insulin sensitivity" }
+                        ]
+                    },
+                    "free-workout-apps": {
+                        name: "Free Workout Apps for Low-Income Communities",
+                        description: "Top 10 Free Workout Apps for Low-Income Communities",
+                        data: [
+                            { name: "Nike Training Club", note: "Full workouts with no equipment needed" },
+                            { name: "FitOn", note: "Celebrity trainers and variety" },
+                            { name: "Seven - 7 Minute Workout", note: "Quick effective workouts" },
+                            { name: "Down Dog", note: "Customizable yoga routines" },
+                            { name: "MyFitnessPal", note: "Tracking and exercise plans" },
+                            { name: "Adidas Training by Runtastic", note: "Bodyweight exercises" },
+                            { name: "Workout for Women", note: "Focused on female fitness" },
+                            { name: "Home Workout - No Equipment", note: "Simple effective routines" },
+                            { name: "JEFIT", note: "Strength training tracker" },
+                            { name: "Daily Yoga", note: "Beginner to advanced yoga" }
+                        ]
+                    },
+                    "teen-mental-health": {
+                        name: "Mental Health Resources for Teens",
+                        description: "Top 10 Mental Health Resources for Teens",
+                        data: [
+                            { name: "The Trevor Project", note: "LGBTQ+ crisis intervention" },
+                            { name: "Teen Line", note: "Peer support by teens" },
+                            { name: "MindShift CBT", note: "Anxiety management app" },
+                            { name: "Calm Harm", note: "Self-harm prevention app" },
+                            { name: "Smiling Mind", note: "Meditation for young people" },
+                            { name: "ReachOut", note: "Online mental health community" },
+                            { name: "7 Cups", note: "Free anonymous therapy chats" },
+                            { name: "Stop, Breathe & Think", note: "Emotional check-ins" },
+                            { name: "The Mighty", note: "Peer support community" },
+                            { name: "Headspace for Teens", note: "Free meditation content" }
+                        ]
+                    }
+                }
+            },
+            technology: {
+                name: "Technology & Gadgets",
+                topics: {
+                    "affordable-smartphones": {
+                        name: "Affordable Smartphones for Remote Work",
+                        description: "Top 10 Affordable Smartphones for Remote Work",
+                        data: [
+                            { name: "Samsung Galaxy A14", price: "$200", note: "Long battery life" },
+                            { name: "Motorola Moto G Power", price: "$250", note: "3-day battery" },
+                            { name: "Google Pixel 6a", price: "$349", note: "Best camera in class" },
+                            { name: "OnePlus Nord N30", price: "$300", note: "Fast charging" },
+                            { name: "Xiaomi Redmi Note 12", price: "$199", note: "Great value" },
+                            { name: "Nokia G400", price: "$239", note: "Durable build" },
+                            { name: "TCL 30 XE 5G", price: "$199", note: "Budget 5G option" },
+                            { name: "Samsung Galaxy A23 5G", price: "$299", note: "Reliable performance" },
+                            { name: "BLU G91 Pro", price: "$229", note: "Large display" },
+                            { name: "Motorola Moto G Stylus", price: "$299", note: "Includes stylus" }
+                        ]
+                    },
+                    "free-digital-skills": {
+                        name: "Apps for Learning Digital Skills for Free",
+                        description: "Top 10 Apps for Learning Digital Skills for Free",
+                        data: [
+                            { name: "Grasshopper", note: "Coding basics by Google" },
+                            { name: "SoloLearn", note: "Multiple programming languages" },
+                            { name: "Khan Academy", note: "Comprehensive tech courses" },
+                            { name: "Udemy (free courses)", note: "Occasional free tech classes" },
+                            { name: "LinkedIn Learning (free trial)", note: "Professional skills" },
+                            { name: "Enki", note: "Daily coding exercises" },
+                            { name: "Mimo", note: "Bite-sized coding lessons" },
+                            { name: "Programming Hub", note: "Interactive coding tutorials" },
+                            { name: "Codecademy Go", note: "Mobile coding practice" },
+                            { name: "Google Digital Garage", note: "Digital marketing skills" }
+                        ]
+                    },
+                    "nonprofit-tools": {
+                        name: "Open-Source Tools for Nonprofits",
+                        description: "Top 10 Open-Source Tools for Nonprofits",
+                        data: [
+                            { name: "CiviCRM", note: "Constituent relationship management" },
+                            { name: "Odoo", note: "Complete business management" },
+                            { name: "SuiteCRM", note: "Sales and customer management" },
+                            { name: "ERPNext", note: "Enterprise resource planning" },
+                            { name: "Dolibarr", note: "ERP and CRM combined" },
+                            { name: "Mautic", note: "Marketing automation" },
+                            { name: "Mattermost", note: "Secure team communication" },
+                            { name: "Nextcloud", note: "File sharing and collaboration" },
+                            { name: "LibreOffice", note: "Microsoft Office alternative" },
+                            { name: "GnuCash", note: "Financial accounting software" }
+                        ]
+                    }
+                }
+            },
+            finance: {
+                name: "Personal Finance & Business",
+                topics: {
+                    "side-hustles-parents": {
+                        name: "Side Hustles for Single Parents",
+                        description: "Top 10 Side Hustles for Single Parents",
+                        data: [
+                            { name: "Freelance writing", note: "Flexible hours, work from home" },
+                            { name: "Virtual assistant", note: "Admin tasks for businesses" },
+                            { name: "Childcare swap", note: "Exchange care with other parents" },
+                            { name: "Online tutoring", note: "Teach subjects you know" },
+                            { name: "Reselling thrifted items", note: "Find and flip bargains" },
+                            { name: "Pet sitting/dog walking", note: "Local service" },
+                            { name: "Meal prep service", note: "Cook for busy families" },
+                            { name: "Social media management", note: "For small businesses" },
+                            { name: "Transcription work", note: "Flexible audio typing" },
+                            { name: "Renting out unused space", note: "Storage or parking" }
+                        ]
+                    },
+                    "free-business-courses": {
+                        name: "Free Courses to Start a Business",
+                        description: "Top 10 Free Courses to Start a Business",
+                        data: [
+                            { name: "How to Build a Startup (Udacity)", note: "Lean startup methodology" },
+                            { name: "Entrepreneurship 101 (MIT OpenCourseWare)", note: "Business fundamentals" },
+                            { name: "Small Business Marketing (Google Digital Garage)", note: "Digital marketing basics" },
+                            { name: "Financial Literacy (Khan Academy)", note: "Money management" },
+                            { name: "Social Entrepreneurship (Coursera)", note: "Business for good" },
+                            { name: "Business Model Innovation (Coursera)", note: "Strategy development" },
+                            { name: "Introduction to Business Law (edX)", note: "Legal basics" },
+                            { name: "Writing Business Plans (Alison)", note: "Planning your venture" },
+                            { name: "Branding (HubSpot Academy)", note: "Creating your brand" },
+                            { name: "Pitching Your Business (FutureLearn)", note: "Presentation skills" }
+                        ]
+                    },
+                    "no-fee-banks": {
+                        name: "Banks with No Hidden Fees",
+                        description: "Top 10 Banks with No Hidden Fees",
+                        data: [
+                            { name: "Chime", note: "No monthly fees or minimums" },
+                            { name: "Ally Bank", note: "No maintenance fees" },
+                            { name: "Capital One 360", note: "No fees on checking accounts" },
+                            { name: "Discover Bank", note: "Cashback debit and no fees" },
+                            { name: "Axos Bank", note: "Free checking with interest" },
+                            { name: "Varo Bank", note: "No overdraft fees" },
+                            { name: "SoFi Money", note: "No account fees" },
+                            { name: "Current", note: "Teen and family banking" },
+                            { name: "One Finance", note: "No hidden fees" },
+                            { name: "Revolut", note: "International banking" }
+                        ]
+                    }
+                }
+            },
+            travel: {
+                name: "Travel & Lifestyle",
+                topics: {
+                    "eco-destinations": {
+                        name: "Eco-Friendly Travel Destinations",
+                        description: "Top 10 Eco-Friendly Travel Destinations",
+                        data: [
+                            { name: "Costa Rica", note: "Pioneer in eco-tourism" },
+                            { name: "Slovenia", note: "Green capital Ljubljana" },
+                            { name: "Bhutan", note: "Carbon negative country" },
+                            { name: "New Zealand", note: "Sustainable tourism leader" },
+                            { name: "Finland", note: "Clean nature and cities" },
+                            { name: "Sweden", note: "Stockholm eco-certified hotels" },
+                            { name: "Iceland", note: "Geothermal energy use" },
+                            { name: "Portugal", note: "Sustainable surf tourism" },
+                            { name: "Palau", note: "Eco-conscious island nation" },
+                            { name: "Scotland", note: "Rewilding projects" }
+                        ]
+                    },
+                    "volunteer-abroad": {
+                        name: "Volunteer Abroad Programs",
+                        description: "Top 10 Volunteer Abroad Programs",
+                        data: [
+                            { name: "Peace Corps", note: "Long-term international service" },
+                            { name: "Projects Abroad", note: "Wide range of projects" },
+                            { name: "International Volunteer HQ", note: "Affordable programs" },
+                            { name: "GVI (Global Vision International)", note: "Conservation focus" },
+                            { name: "United Nations Volunteers", note: "Professional opportunities" },
+                            { name: "Workaway", note: "Cultural exchange" },
+                            { name: "WWOOF (World Wide Opportunities on Organic Farms)", note: "Farm volunteering" },
+                            { name: "Habitat for Humanity Global Village", note: "Construction projects" },
+                            { name: "Maximo Nivel", note: "Latin America focus" },
+                            { name: "Volunteer Forever", note: "Crowdfunding for trips" }
+                        ]
+                    },
+                    "zero-waste-travel": {
+                        name: "Zero-Waste Travel Products",
+                        description: "Top 10 Zero-Waste Travel Products",
+                        data: [
+                            { name: "Reusable water bottle with filter", note: "Avoid plastic bottles" },
+                            { name: "Bamboo travel cutlery set", note: "Replace disposable utensils" },
+                            { name: "Solid shampoo bar", note: "Liquid-free and TSA approved" },
+                            { name: "Reusable silicone food bags", note: "Alternative to plastic bags" },
+                            { name: "Solar-powered charger", note: "Reduce battery waste" },
+                            { name: "Collapsible coffee cup", note: "For takeaway drinks" },
+                            { name: "Safety razor", note: "Replace disposable razors" },
+                            { name: "Reusable straw with case", note: "Metal or bamboo options" },
+                            { name: "Organic cotton laundry bag", note: "For washing on the go" },
+                            { name: "Biodegradable wet wipes", note: "Eco-friendly hygiene" }
+                        ]
+                    }
+                }
+            },
+            food: {
+                name: "Food & Cooking",
+                topics: {
+                    "budget-meals": {
+                        name: "Meals Under $5 for Families",
+                        description: "Top 10 Meals Under $5 for Families",
+                        data: [
+                            { name: "Vegetable stir fry with rice", note: "Use seasonal veggies" },
+                            { name: "Bean and cheese burritos", note: "High protein, low cost" },
+                            { name: "Pasta with homemade tomato sauce", note: "Bulk pasta is cheap" },
+                            { name: "Lentil soup with bread", note: "Nutritious and filling" },
+                            { name: "Potato and egg scramble", note: "Breakfast for dinner" },
+                            { name: "Peanut butter banana sandwiches", note: "Quick and healthy" },
+                            { name: "Vegetable fried rice", note: "Use leftover rice" },
+                            { name: "Chickpea curry with rice", note: "Spices add flavor" },
+                            { name: "Oatmeal with fruit", note: "Budget breakfast" },
+                            { name: "Homemade pizza with basic toppings", note: "Make dough from scratch" }
+                        ]
+                    },
+                    "leftover-recipes": {
+                        name: "Recipes Using Leftovers to Reduce Waste",
+                        description: "Top 10 Recipes Using Leftovers to Reduce Waste",
+                        data: [
+                            { name: "Frittata", note: "Use leftover veggies and meats" },
+                            { name: "Fried rice", note: "Perfect for leftover rice and proteins" },
+                            { name: "Smoothies", note: "Blend overripe fruits with yogurt" },
+                            { name: "Soup/stew", note: "Combine various leftovers with broth" },
+                            { name: "Bread pudding", note: "Use stale bread" },
+                            { name: "Vegetable stock", note: "Simmer veggie scraps" },
+                            { name: "Casseroles", note: "Layer leftovers with sauce" },
+                            { name: "Quesadillas", note: "Melt leftover cheese with bits of meat/veg" },
+                            { name: "Pasta bake", note: "Combine pasta with leftover sauce" },
+                            { name: "Croutons", note: "Toast stale bread with herbs" }
+                        ]
+                    },
+                    "urban-farming-apps": {
+                        name: "Urban Farming Apps for Growing Your Own Food",
+                        description: "Top 10 Urban Farming Apps for Growing Your Own Food",
+                        data: [
+                            { name: "GrowIt!", note: "Community gardening app" },
+                            { name: "From Seed to Spoon", note: "Planting guides" },
+                            { name: "Gardenate", note: "What to plant when" },
+                            { name: "SmartPlant", note: "Plant care reminders" },
+                            { name: "Planta", note: "Care schedules for plants" },
+                            { name: "My Soil", note: "Soil quality information" },
+                            { name: "Garden Answers", note: "Plant identification" },
+                            { name: "FarmBot", note: "For automated gardening" },
+                            { name: "iScape", note: "Garden design tool" },
+                            { name: "Harvest", note: "Track your garden's yield" }
+                        ]
+                    }
+                }
+            },
+            "self-improvement": {
+                name: "Self-Improvement & Productivity",
+                topics: {
+                    "free-certifications": {
+                        name: "Free Online Certifications for Career Switchers",
+                        description: "Top 10 Free Online Certifications for Career Switchers",
+                        data: [
+                            { name: "Google IT Support Professional Certificate", note: "Coursera" },
+                            { name: "HubSpot Content Marketing Certification", note: "Digital marketing" },
+                            { name: "Google Analytics Individual Qualification", note: "Data analysis" },
+                            { name: "Facebook Blueprint", note: "Social media marketing" },
+                            { name: "IBM Data Science Professional Certificate", note: "Coursera" },
+                            { name: "Alison's Diploma in Project Management", note: "Management skills" },
+                            { name: "Harvard's CS50 Introduction to Computer Science", note: "edX" },
+                            { name: "Google Project Management Certificate", note: "Coursera" },
+                            { name: "Microsoft Learn", note: "Various tech certifications" },
+                            { name: "Coursera's Financial Markets by Yale", note: "Finance basics" }
+                        ]
+                    },
+                    "emotional-intelligence-books": {
+                        name: "Books on Emotional Intelligence for Leaders",
+                        description: "Top 10 Books on Emotional Intelligence for Leaders",
+                        data: [
+                            { name: "Emotional Intelligence 2.0 - Travis Bradberry", note: "Practical strategies" },
+                            { name: "Primal Leadership - Daniel Goleman", note: "EI in leadership" },
+                            { name: "Dare to Lead - Brené Brown", note: "Vulnerability in leadership" },
+                            { name: "The EQ Edge - Steven Stein", note: "EI for success" },
+                            { name: "Leadership: The Power of Emotional Intelligence - Daniel Goleman", note: "Key essays" },
+                            { name: "The Emotionally Intelligent Leader - Daniel Goleman", note: "Focus on leadership" },
+                            { name: "HBR's 10 Must Reads on Emotional Intelligence", note: "Harvard Business Review" },
+                            { name: "Working with Emotional Intelligence - Daniel Goleman", note: "Workplace focus" },
+                            { name: "The Language of Emotional Intelligence - Jeanne Segal", note: "Communication skills" },
+                            { name: "Emotional Intelligence for Dummies", note: "Beginner's guide" }
+                        ]
+                    },
+                    "adhd-apps": {
+                        name: "Apps for Managing ADHD",
+                        description: "Top 10 Apps for Managing ADHD",
+                        data: [
+                            { name: "Todoist", note: "Task management" },
+                            { name: "Forest", note: "Focus timer" },
+                            { name: "Evernote", note: "Note-taking and organization" },
+                            { name: "Focus@Will", note: "Music for concentration" },
+                            { name: "Brili", note: "Routine builder" },
+                            { name: "Due", note: "Reminders that persist" },
+                            { name: "Timetune", note: "Schedule optimizer" },
+                            { name: "MyLife Meditation", note: "Mindfulness exercises" },
+                            { name: "Habitica", note: "Gamified task manager" },
+                            { name: "Brain Focus", note: "Pomodoro timer" }
+                        ]
+                    }
+                }
+            },
+            sports: {
+                name: "Sports & Gaming",
+                topics: {
+                    "adaptive-sports": {
+                        name: "Adaptive Sports Programs for Disabled Athletes",
+                        description: "Top 10 Adaptive Sports Programs for Disabled Athletes",
+                        data: [
+                            { name: "Paralympic Sports Clubs", note: "Nationwide network" },
+                            { name: "Special Olympics", note: "For intellectual disabilities" },
+                            { name: "Wheelchair Basketball", note: "Many local teams" },
+                            { name: "Adaptive Surfing", note: "Coastal programs" },
+                            { name: "Disabled Sports USA", note: "Multiple sports" },
+                            { name: "Blind Soccer", note: "Growing in popularity" },
+                            { name: "Sled Hockey", note: "Ice hockey adapted" },
+                            { name: "Wheelchair Tennis", note: "Grand Slam events" },
+                            { name: "Handcycling", note: "Road racing adapted" },
+                            { name: "Sitting Volleyball", note: "Paralympic sport" }
+                        ]
+                    },
+                    "educational-games": {
+                        name: "Video Games That Teach Real-World Skills",
+                        description: "Top 10 Video Games That Teach Real-World Skills",
+                        data: [
+                            { name: "Minecraft: Education Edition", note: "Creativity and problem-solving" },
+                            { name: "SimCity", note: "Urban planning basics" },
+                            { name: "Civilization VI", note: "History and strategy" },
+                            { name: "Kerbal Space Program", note: "Physics and engineering" },
+                            { name: "Portal 2", note: "Spatial reasoning" },
+                            { name: "Stardew Valley", note: "Basic economics and farming" },
+                            { name: "The Typing of the Dead", note: "Typing skills" },
+                            { name: "Keep Talking and Nobody Explodes", note: "Communication skills" },
+                            { name: "Oxygen Not Included", note: "Systems thinking" },
+                            { name: "CodeCombat", note: "Learn programming" }
+                        ]
+                    },
+                    "community-fitness": {
+                        name: "Free Community Fitness Programs",
+                        description: "Top 10 Free Community Fitness Programs",
+                        data: [
+                            { name: "November Project", note: "Outdoor group workouts" },
+                            { name: "Parkrun", note: "Free 5K events worldwide" },
+                            { name: "Black Girls Run", note: "For women of color" },
+                            { name: "The Phoenix", note: "For those in recovery" },
+                            { name: "GirlTrek", note: "Black women's walking movement" },
+                            { name: "Free Yoga in the Park", note: "Many city programs" },
+                            { name: "Meetup fitness groups", note: "Find local activities" },
+                            { name: "YMCA financial assistance", note: "Sliding scale memberships" },
+                            { name: "Library fitness programs", note: "Many offer free classes" },
+                            { name: "Community center offerings", note: "Check your local center" }
+                        ]
+                    }
+                }
+            },
+            home: {
+                name: "Home & DIY",
+                topics: {
+                    "diy-repairs": {
+                        name: "DIY Home Repairs That Save $1,000+ a Year",
+                        description: "Top 10 DIY Home Repairs That Save $1,000+ a Year",
+                        data: [
+                            { name: "Caulking windows and doors", note: "Reduces energy bills" },
+                            { name: "Installing a programmable thermostat", note: "Easy energy savings" },
+                            { name: "Fixing running toilets", note: "Saves water costs" },
+                            { name: "Cleaning refrigerator coils", note: "Improves efficiency" },
+                            { name: "Replacing air filters", note: "Better HVAC performance" },
+                            { name: "Weatherstripping doors", note: "Cheap insulation fix" },
+                            { name: "Fixing leaky faucets", note: "Water conservation" },
+                            { name: "Insulating water heater", note: "Reduces heat loss" },
+                            { name: "Cleaning dryer vents", note: "Fire prevention" },
+                            { name: "Resealing decks and fences", note: "Extends lifespan" }
+                        ]
+                    },
+                    "upcycling-projects": {
+                        name: "Thrift Store Upcycling Projects",
+                        description: "Top 10 Thrift Store Upcycling Projects",
+                        data: [
+                            { name: "T-shirt tote bags", note: "No-sew option available" },
+                            { name: "Sweater pillow covers", note: "Cozy home decor" },
+                            { name: "Denim jeans plant holders", note: "Pocket planters" },
+                            { name: "Mug to candle holders", note: "Repurpose chipped mugs" },
+                            { name: "Book page wreaths", note: "Vintage look" },
+                            { name: "Suitcase pet beds", note: "Vintage charm" },
+                            { name: "Silverware wind chimes", note: "Upcycle old flatware" },
+                            { name: "Picture frame trays", note: "Decoupage designs" },
+                            { name: "Sweater mittens", note: "Cut from old sweaters" },
+                            { name: "Vinyl record bowls", note: "Heat-formed" }
+                        ]
+                    },
+                    "energy-upgrades": {
+                        name: "Energy-Efficient Home Upgrades",
+                        description: "Top 10 Energy-Efficient Home Upgrades",
+                        data: [
+                            { name: "LED light bulb replacement", note: "Immediate savings" },
+                            { name: "Smart power strips", note: "Reduce phantom loads" },
+                            { name: "Low-flow showerheads", note: "Water and energy savings" },
+                            { name: "Window insulation film", note: "Affordable winter fix" },
+                            { name: "Attic insulation", note: "Biggest energy saver" },
+                            { name: "Energy Star appliances", note: "When replacements needed" },
+                            { name: "Solar outdoor lighting", note: "No wiring needed" },
+                            { name: "Tankless water heater", note: "On-demand hot water" },
+                            { name: "Draft stoppers", note: "Simple door solutions" },
+                            { name: "Heat-reflective roof coating", note: "Cooler in summer" }
+                        ]
+                    }
+                }
+            },
+            news: {
+                name: "News & Current Events",
+                topics: {
+                    "fact-checking": {
+                        name: "Fact-Checking Websites for News",
+                        description: "Top 10 Fact-Checking Websites for News",
+                        data: [
+                            { name: "Snopes", note: "Oldest fact-checking site" },
+                            { name: "PolitiFact", note: "Political claims" },
+                            { name: "FactCheck.org", note: "Annenberg Foundation" },
+                            { name: "The Washington Post Fact Checker", note: "In-depth analysis" },
+                            { name: "AP Fact Check", note: "Associated Press" },
+                            { name: "Reuters Fact Check", note: "International focus" },
+                            { name: "BBC Reality Check", note: "UK perspective" },
+                            { name: "Lead Stories", note: "Trending hoaxes" },
+                            { name: "Science Feedback", note: "Scientific claims" },
+                            { name: "Media Bias/Fact Check", note: "Source reliability" }
+                        ]
+                    },
+                    "sydney-volunteering": {
+                        name: "Local Volunteer Opportunities in Sydney",
+                        description: "Top 10 Local Volunteer Opportunities in Sydney",
+                        data: [
+                            { name: "Foodbank NSW", note: "Food relief organization" },
+                            { name: "Sydney Dogs & Cats Home", note: "Animal shelter" },
+                            { name: "The Salvation Army", note: "Various programs" },
+                            { name: "Meals on Wheels", note: "Elderly meal delivery" },
+                            { name: "Surf Life Saving NSW", note: "Beach safety" },
+                            { name: "Sydney Wildlife Rescue", note: "Native animal care" },
+                            { name: "The Wayside Chapel", note: "Community support" },
+                            { name: "OzHarvest", note: "Food rescue" },
+                            { name: "The Smith Family", note: "Education support" },
+                            { name: "Clean Up Australia", note: "Environmental work" }
+                        ]
+                    },
+                    "impactful-petitions": {
+                        name: "Petitions Creating Real Change Right Now",
+                        description: "Top 10 Petitions Creating Real Change Right Now",
+                        data: [
+                            { name: "Climate action petitions (350.org)", note: "Environmental issues" },
+                            { name: "Human rights campaigns (Amnesty)", note: "Global justice" },
+                            { name: "Change.org trending petitions", note: "Various causes" },
+                            { name: "Animal welfare petitions (ASPCA)", note: "Animal protection" },
+                            { name: "Economic justice (Oxfam)", note: "Poverty alleviation" },
+                            { name: "Healthcare access petitions", note: "Medical equity" },
+                            { name: "Education reform campaigns", note: "School improvements" },
+                            { name: "Racial justice petitions", note: "BLM and related" },
+                            { name: "LGBTQ+ rights campaigns", note: "Equality efforts" },
+                            { name: "Local government petitions", note: "Community issues" }
+                        ]
+                    }
+                }
+            },
+            history: {
+                name: "History",
+                topics: {
+                    "influential-women": {
+                        name: "Most Influential Women in Ancient History",
+                        description: "Top 10 Most Influential Women in Ancient History",
+                        data: [
+                            { name: "Hatshepsut", note: "Female pharaoh of Egypt" },
+                            { name: "Cleopatra VII", note: "Last active pharaoh" },
+                            { name: "Boudicca", note: "Celtic warrior queen" },
+                            { name: "Hypatia", note: "Neoplatonist philosopher" },
+                            { name: "Sappho", note: "Ancient Greek poet" },
+                            { name: "Agrippina the Younger", note: "Roman empress" },
+                            { name: "Fu Hao", note: "Chinese general and priestess" },
+                            { name: "Zenobia", note: "Queen of Palmyra" },
+                            { name: "Theodora", note: "Byzantine empress" },
+                            { name: "Triệu Thị Trinh", note: "Vietnamese warrior" }
+                        ]
+                    },
+                    "pivotal-battles": {
+                        name: "Pivotal Battles That Shaped Modern Europe",
+                        description: "Top 10 Pivotal Battles That Shaped Modern Europe",
+                        data: [
+                            { name: "Battle of Tours (732)", note: "Stopped Muslim expansion" },
+                            { name: "Battle of Hastings (1066)", note: "Norman conquest" },
+                            { name: "Siege of Constantinople (1453)", note: "Fall of Byzantium" },
+                            { name: "Battle of Vienna (1683)", note: "Halted Ottoman advance" },
+                            { name: "Battle of Waterloo (1815)", note: "End of Napoleon" },
+                            { name: "Battle of the Somme (1916)", note: "WWI turning point" },
+                            { name: "Battle of Stalingrad (1942-43)", note: "WWII turning point" },
+                            { name: "Battle of Britain (1940)", note: "Aerial defense" },
+                            { name: "Battle of Lepanto (1571)", note: "Naval supremacy" },
+                            { name: "Battle of the Teutoburg Forest (9 AD)", note: "Roman expansion limit" }
+                        ]
+                    },
+                    "archaeological-discoveries": {
+                        name: "Underrated Archaeological Discoveries of the Last Decade",
+                        description: "Top 10 Underrated Archaeological Discoveries of the Last Decade",
+                        data: [
+                            { name: "Liang Bua cave findings", note: "New Homo floresiensis insights" },
+                            { name: "Nazca lines discoveries", note: "New geoglyphs found" },
+                            { name: "Sutton Hoo new finds", note: "Anglo-Saxon artifacts" },
+                            { name: "Amazonian earthworks", note: "Pre-Columbian settlements" },
+                            { name: "Shimao stone city", note: "Chinese Neolithic site" },
+                            { name: "Chauvet Cave dating", note: "Revised timeline" },
+                            { name: "Tunisian underwater city", note: "Roman ruins" },
+                            { name: "Mexican Maya tunnel", note: "Sacred underworld path" },
+                            { name: "Norwegian Viking ship", note: "Ground-penetrating radar find" },
+                            { name: "South African Homo naledi", note: "New human relative" }
+                        ]
+                    }
+                }
+            },
+            geography: {
+                name: "Geography & Maps",
+                topics: {
+                    "isolated-cities": {
+                        name: "Most Geographically Isolated Cities in the World",
+                        description: "Top 10 Most Geographically Isolated Cities in the World",
+                        data: [
+                            { name: "Perth, Australia", note: "Closest major city is Adelaide, 2,100km away" },
+                            { name: "Honolulu, Hawaii", note: "Island capital in Pacific" },
+                            { name: "Reykjavik, Iceland", note: "Remote North Atlantic location" },
+                            { name: "Nuuk, Greenland", note: "Remote Arctic capital" },
+                            { name: "Adak, Alaska", note: "Westernmost US city" },
+                            { name: "Tórshavn, Faroe Islands", note: "Remote North Atlantic" },
+                            { name: "Stanley, Falkland Islands", note: "Remote South Atlantic" },
+                            { name: "Hanga Roa, Easter Island", note: "Most remote inhabited island" },
+                            { name: "Longyearbyen, Svalbard", note: "Northernmost settlement" },
+                            { name: "Adamstown, Pitcairn Islands", note: "Only 50 residents" }
+                        ]
+                    },
+                    "fantasy-maps": {
+                        name: "Most Detailed Fantasy Maps in Literature",
+                        description: "Top 10 Most Detailed Fantasy Maps in Literature",
+                        data: [
+                            { name: "Middle-earth (Lord of the Rings)", note: "J.R.R. Tolkien" },
+                            { name: "Westeros and Essos (Game of Thrones)", note: "George R.R. Martin" },
+                            { name: "The Four Lands (Shannara)", note: "Terry Brooks" },
+                            { name: "The Continent (The Witcher)", note: "Andrzej Sapkowski" },
+                            { name: "Earthsea Archipelago", note: "Ursula K. Le Guin" },
+                            { name: "Narnia", note: "C.S. Lewis" },
+                            { name: "The Wheel of Time world", note: "Robert Jordan" },
+                            { name: "Discworld", note: "Terry Pratchett" },
+                            { name: "The Broken Empire", note: "Mark Lawrence" },
+                            { name: "The Kingkiller Chronicle world", note: "Patrick Rothfuss" }
+                        ]
+                    },
+                    "unique-borders": {
+                        name: "Countries with the Most Unique Border Shapes",
+                        description: "Top 10 Countries with the Most Unique Border Shapes",
+                        data: [
+                            { name: "Vatican City", note: "Smallest country completely within a city" },
+                            { name: "Lesotho", note: "Completely surrounded by South Africa" },
+                            { name: "India/Bangladesh", note: "Complex enclaves (formerly)" },
+                            { name: "Gambia", note: "Almost entirely surrounded by Senegal" },
+                            { name: "Chile", note: "Extreme length-to-width ratio" },
+                            { name: "Panama", note: "S-shaped isthmus" },
+                            { name: "Norway", note: "Extremely jagged coastline" },
+                            { name: "Indonesia", note: "Fragmented archipelago" },
+                            { name: "Russia", note: "Largest country spanning two continents" },
+                            { name: "Canada", note: "World's longest coastline" }
+                        ]
+                    }
+                }
+            },
+            sustainability: {
+                name: "Sustainability",
+                topics: {
+                    "zero-waste-swaps": {
+                        name: "Zero-Waste Lifestyle Swaps You Can Make Today",
+                        description: "Top 10 Zero-Waste Lifestyle Swaps You Can Make Today",
+                        data: [
+                            { name: "Reusable shopping bags", note: "Replace plastic bags" },
+                            { name: "Bamboo toothbrush", note: "Biodegradable alternative" },
+                            { name: "Safety razor", note: "Lifetime metal razor" },
+                            { name: "Menstrual cup", note: "Replaces disposable products" },
+                            { name: "Beeswax wraps", note: "Alternative to plastic wrap" },
+                            { name: "Bar shampoo", note: "Package-free hair care" },
+                            { name: "Reusable water bottle", note: "Eliminate plastic bottles" },
+                            { name: "Cloth napkins", note: "Replace paper napkins" },
+                            { name: "Compost bin", note: "Reduce food waste" },
+                            { name: "Bulk shopping", note: "Reduce packaging waste" }
+                        ]
+                    },
+                    "renewable-cities": {
+                        name: "Cities Leading the Way in Renewable Energy",
+                        description: "Top 10 Cities Leading the Way in Renewable Energy",
+                        data: [
+                            { name: "Reykjavik, Iceland", note: "Geothermal and hydropower" },
+                            { name: "Burlington, Vermont, USA", note: "100% renewable electricity" },
+                            { name: "Copenhagen, Denmark", note: "Aiming for carbon neutral by 2025" },
+                            { name: "Adelaide, Australia", note: "Carbon neutral city operations" },
+                            { name: "Vancouver, Canada", note: "90% renewable energy" },
+                            { name: "San Francisco, USA", note: "100% renewable energy goal" },
+                            { name: "Stockholm, Sweden", note: "Fossil fuel-free by 2040" },
+                            { name: "Munich, Germany", note: "100% renewable electricity" },
+                            { name: "Oslo, Norway", note: "Electric vehicle capital" },
+                            { name: "Masdar City, UAE", note: "Planned sustainable city" }
+                        ]
+                    },
+                    "green-tech": {
+                        name: "Fastest-Growing Green Tech Innovations",
+                        description: "Top 10 Fastest-Growing Green Tech Innovations",
+                        data: [
+                            { name: "Perovskite solar cells", note: "More efficient than silicon" },
+                            { name: "Green hydrogen", note: "Clean fuel alternative" },
+                            { name: "Carbon capture technology", note: "Removing CO2 from air" },
+                            { name: "Vertical farming", note: "Urban agriculture" },
+                            { name: "Plant-based plastics", note: "Biodegradable materials" },
+                            { name: "Solid-state batteries", note: "Better energy storage" },
+                            { name: "Smart grids", note: "Efficient energy distribution" },
+                            { name: "Algae biofuel", note: "Renewable fuel source" },
+                            { name: "Energy-generating sidewalks", note: "Piezoelectric tech" },
+                            { name: "Water-from-air devices", note: "Atmospheric water generation" }
+                        ]
+                    }
+                }
+            },
+            education: {
+                name: "Education",
+                topics: {
+                    "free-learning-platforms": {
+                        name: "Free Online Learning Platforms for Skill Development",
+                        description: "Top 10 Free Online Learning Platforms for Skill Development",
+                        data: [
+                            { name: "Khan Academy", note: "Comprehensive K-12 and beyond" },
+                            { name: "Coursera (free courses)", note: "University-level courses" },
+                            { name: "edX", note: "MIT and Harvard courses" },
+                            { name: "Udemy (free courses)", note: "Various skills" },
+                            { name: "FutureLearn", note: "UK university partners" },
+                            { name: "Alison", note: "Certificates available" },
+                            { name: "MIT OpenCourseWare", note: "Actual MIT course materials" },
+                            { name: "Stanford Online", note: "Select free courses" },
+                            { name: "Codecademy (free tier)", note: "Coding basics" },
+                            { name: "Google Digital Garage", note: "Digital skills" }
+                        ]
+                    },
+                    "innovative-schools": {
+                        name: "Most Innovative Schools in the World",
+                        description: "Top 10 Most Innovative Schools in the World",
+                        data: [
+                            { name: "Ørestad Gymnasium, Denmark", note: "Open-plan learning" },
+                            { name: "Big Picture Learning, USA", note: "Personalized education" },
+                            { name: "Green School, Bali", note: "Bamboo campus, sustainability focus" },
+                            { name: "Egalia Preschool, Sweden", note: "Gender-neutral approach" },
+                            { name: "Steve Jobs School, Netherlands", note: "Individual learning plans" },
+                            { name: "School in the Cloud, Global", note: "Self-organized learning" },
+                            { name: "P-TECH, USA", note: "High school to career pipeline" },
+                            { name: "Escuela Nueva, Colombia", note: "Rural education model" },
+                            { name: "HundrED Global Collection", note: "Innovative schools network" },
+                            { name: "High Tech High, USA", note: "Project-based learning" }
+                        ]
+                    },
+                    "language-learning-apps": {
+                        name: "Best Apps for Learning a New Language in 2024",
+                        description: "Top 10 Best Apps for Learning a New Language in 2024",
+                        data: [
+                            { name: "Duolingo", note: "Gamified learning" },
+                            { name: "Babbel", note: "Conversation-focused" },
+                            { name: "Memrise", note: "Uses native speaker videos" },
+                            { name: "Busuu", note: "Community feedback" },
+                            { name: "Rosetta Stone", note: "Immersion method" },
+                            { name: "Drops", note: "Visual vocabulary" },
+                            { name: "HelloTalk", note: "Language exchange" },
+                            { name: "Lingodeer", note: "Asian languages focus" },
+                            { name: "Clozemaster", note: "Contextual learning" },
+                            { name: "Anki", note: "Flashcard system" }
+                        ]
+                    }
+                }
+            }
+        };
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const categorySelect = document.getElementById('category');
+            const topicSelect = document.getElementById('topic');
+            const generateBtn = document.getElementById('generate-btn');
+            const resultsSection = document.getElementById('results');
+            const resultsTitle = document.getElementById('results-title');
+            const topTenList = document.getElementById('top-ten-list');
+            const chartCanvas = document.getElementById('trend-chart');
+            const copyBtn = document.getElementById('copy-btn');
+            const downloadBtn = document.getElementById('download-btn');
+            const shareBtn = document.getElementById('share-btn');
+            const toast = document.getElementById('toast');
+            const searchBox = document.querySelector('.search-box');
+            
+            let currentChart = null;
+            let currentListData = null;
+
+            // Event listeners
+            categorySelect.addEventListener('change', function() {
+                const selectedCategory = this.value;
+                
+                // Clear and disable topic select
+                topicSelect.innerHTML = '<option value="">Select a topic</option>';
+                topicSelect.disabled = !selectedCategory;
+                
+                if (selectedCategory) {
+                    // Populate topics based on selected category
+                    const topics = appData[selectedCategory].topics;
+                    for (const topicId in topics) {
+                        const option = document.createElement('option');
+                        option.value = topicId;
+                        option.textContent = topics[topicId].name;
+                        topicSelect.appendChild(option);
+                    }
+                }
+            });
+
+            generateBtn.addEventListener('click', generateList);
+            copyBtn.addEventListener('click', copyList);
+            downloadBtn.addEventListener('click', downloadList);
+            shareBtn.addEventListener('click', shareList);
+            searchBox.addEventListener('input', searchLists);
+
+            // Generate the top ten list
+            function generateList() {
+                const category = categorySelect.value;
+                const topic = topicSelect.value;
+                
+                if (!category || !topic) {
+                    showToast('Please select both a category and a topic');
+                    return;
+                }
+                
+                const topicData = appData[category].topics[topic];
+                currentListData = topicData; // Store for sharing/downloading
+                
+                // Update results title
+                resultsTitle.textContent = topicData.description;
+                
+                // Generate the list HTML
+                let listHTML = '';
+                topicData.data.forEach((item, index) => {
+                    listHTML += `
+                        <div class="list-item">
+                            <span class="rank">${index + 1}.</span>
+                            <span class="name">${item.name || item.value} ${item.price || ''}${item.year ? ` (${item.year})` : ''}</span>
+                            <span class="details">${item.location || ''}${item.note ? `<br><small>${item.note}</small>` : ''}</span>
+                        </div>
+                    `;
+                });
+                
+                topTenList.innerHTML = listHTML;
+                
+                // Generate the chart if historical data exists
+                if (topicData.historical) {
+                    renderChart(topicData);
+                } else {
+                    if (currentChart) {
+                        currentChart.destroy();
+                        currentChart = null;
+                    }
+                }
+                
+                // Show results
+                resultsSection.style.display = 'block';
+                
+                // Scroll to results
+                resultsSection.scrollIntoView({ behavior: 'smooth' });
+            }
+
+            // Render the chart
+            function renderChart(topicData) {
+                const ctx = chartCanvas.getContext('2d');
+                
+                // Destroy previous chart if exists
+                if (currentChart) {
+                    currentChart.destroy();
+                }
+                
+                // Prepare chart data
+                const labels = topicData.historical ? topicData.historical.map(item => item.year || item.date) : [];
+                const data = topicData.historical ? topicData.historical.map(item => item.value) : [];
+                
+                if (labels.length > 0 && data.length > 0) {
+                    currentChart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: `${topicData.name} (${topicData.unit || ''})`,
+                                data: data,
+                                borderColor: '#550c55',
+                                backgroundColor: 'rgba(85, 12, 85, 0.1)',
+                                borderWidth: 2,
+                                pointBackgroundColor: '#550c55',
+                                pointRadius: 4,
+                                fill: true,
+                                tension: 0.1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                title: {
+                                    display: true,
+                                    text: `Historical Trends for ${topicData.name}`,
+                                    font: {
+                                        size: 16
+                                    }
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            return `${context.dataset.label}: ${context.raw} ${topicData.unit || ''}`;
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: !topicData.unit || topicData.unit !== 'magnitude',
+                                    title: {
+                                        display: true,
+                                        text: topicData.unit ? `Value (${topicData.unit})` : 'Value'
+                                    }
+                                },
+                                x: {
+                                    title: {
+                                        display: true,
+                                        text: topicData.historical[0].year ? 'Year' : 'Date'
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+
+            // Copy list to clipboard
+            function copyList() {
+                if (!currentListData) {
+                    showToast('No list to copy');
+                    return;
+                }
+
+                let textToCopy = `${currentListData.description}\n\n`;
+                currentListData.data.forEach((item, index) => {
+                    textToCopy += `${index + 1}. ${item.name || item.value}${item.price ? ` (${item.price})` : ''}${item.year ? ` (${item.year})` : ''}${item.location ? ` [${item.location}]` : ''}${item.note ? ` - ${item.note}` : ''}\n`;
+                });
+
+                navigator.clipboard.writeText(textToCopy)
+                    .then(() => showToast('List copied to clipboard!'))
+                    .catch(err => showToast('Failed to copy: ' + err));
+            }
+
+            // Download list as text file
+            function downloadList() {
+                if (!currentListData) {
+                    showToast('No list to download');
+                    return;
+                }
+
+                let textToDownload = `${currentListData.description}\n\n`;
+                currentListData.data.forEach((item, index) => {
+                    textToDownload += `${index + 1}. ${item.name || item.value}${item.price ? ` (${item.price})` : ''}${item.year ? ` (${item.year})` : ''}${item.location ? ` [${item.location}]` : ''}${item.note ? ` - ${item.note}` : ''}\n`;
+                });
+
+                const blob = new Blob([textToDownload], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${currentListData.description.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            // Share list via Web Share API or fallback
+            function shareList() {
+                if (!currentListData) {
+                    showToast('No list to share');
+                    return;
+                }
+
+                let textToShare = `${currentListData.description}\n\n`;
+                currentListData.data.forEach((item, index) => {
+                    textToShare += `${index + 1}. ${item.name || item.value}${item.price ? ` (${item.price})` : ''}${item.year ? ` (${item.year})` : ''}${item.location ? ` [${item.location}]` : ''}${item.note ? ` - ${item.note}` : ''}\n`;
+                });
+
+                if (navigator.share) {
+                    navigator.share({
+                        title: currentListData.description,
+                        text: textToShare,
+                        url: window.location.href
+                    }).catch(err => {
+                        showToast('Share cancelled');
+                    });
+                } else {
+                    // Fallback for browsers without Web Share API
+                    copyList();
+                    showToast('List copied - paste to share');
+                }
+            }
+
+            // Search functionality
+            function searchLists() {
+                const searchTerm = searchBox.value.toLowerCase();
+                if (searchTerm.length < 2) return;
+
+                // Search through all categories and topics
+                let results = [];
+                for (const categoryId in appData) {
+                    const category = appData[categoryId];
+                    for (const topicId in category.topics) {
+                        const topic = category.topics[topicId];
+                        if (topic.description.toLowerCase().includes(searchTerm)) {
+                            results.push({
+                                category: category.name,
+                                categoryId,
+                                topic: topic.name,
+                                topicId,
+                                description: topic.description
+                            });
+                        }
+                    }
+                }
+
+                // Display search results (you could implement a dropdown or modal)
+                console.log(results); // For now just log to console
+                if (results.length > 0) {
+                    showToast(`Found ${results.length} matching lists`);
+                } else {
+                    showToast('No matching lists found');
+                }
+            }
+
+            // Show toast notification
+            function showToast(message) {
+                toast.textContent = message;
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
